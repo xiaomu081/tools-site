@@ -1,7 +1,21 @@
 {
   "site": "工具库",
-  "updated": "2026-12-17T13:22:03.186Z",
+  "updated": "2026-12-17T13:23:12.585Z",
   "tools": [
+    {
+      "id": "t1797513792585",
+      "name": "小木PE",
+      "version": "v1.0.2",
+      "platform": "Windows",
+      "category": "系统",
+      "desc": "小木博客官方pe系统制作工具\npe下载链接是https://share.feijipan.com/s/J3h0bpm1",
+      "url": "https://raw.githubusercontent.com/xiaomu081/tools-site/main/files/1797513786382-_PE_U____v1.0.2.exe",
+      "size": "2.0 MB",
+      "tags": [
+        "PE"
+      ],
+      "date": "2026-12-17"
+    },
     {
       "id": "sample-2",
       "name": "示例：屏幕取色器",
