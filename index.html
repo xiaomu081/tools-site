@@ -365,7 +365,7 @@ function renderLogin(){
       '</div>' +
       statusHtml +
       '<div class="field"><label>仓库（owner/repo）</label>' +
-        '<input id="f-repo" placeholder="你的用户名/tools-site" value="' + esc(cfg.repo) + '" autocomplete="off" /></div>' +
+        '<input id="f-repo" placeholder="xiaomu081/tools-site（可直接粘贴仓库地址）" value="' + esc(cfg.repo) + '" autocomplete="off" /></div>' +
       '<div class="field"><label>Token</label>' +
         '<input id="f-token" type="password" placeholder="github_pat_… 或 ghp_…" value="' + esc(cfg.token) + '" autocomplete="off" />' +
         '<p class="hint">权限：Contents 读写；要上传文件同样需要 Contents 读写。</p></div>' +
@@ -578,7 +578,12 @@ async function gh(path, opts){
     'Accept': 'application/vnd.github+json',
     'Authorization': 'Bearer ' + admin.cfg.token
   }, opts.headers || {});
-  const res = await fetch(API + path, Object.assign({}, opts, { headers }));
+  let res;
+  try{
+    res = await fetch(API + path, Object.assign({}, opts, { headers }));
+  }catch(e){
+    throw new Error('网络请求没发出去（检查网络/拦截插件，或稍后重试）');
+  }
   const text = await res.text();
   let json = null;
   try{ json = text ? JSON.parse(text) : null; }catch(e){ json = null; }
@@ -627,17 +632,50 @@ async function putFile(path, contentB64, message){
 
 function setBusy(on, msg){ admin.busy = on; if(msg) admin.status = { type:'info', msg: msg }; render(); }
 
+/* 把用户可能输入的各种写法统一成 { owner, repo } */
+function parseRepoInput(v){
+  let s = String(v || '').trim().replace(/\s+/g, '');
+  s = s.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+  s = s.replace(/^github\.com\//i, '');
+  s = s.replace(/\.git$/i, '').replace(/\/+$/, '');
+  const m = s.match(/^([\w.-]+)\.github\.io(?:\/(.*))?$/i);
+  if(m){
+    const owner = m[1];
+    const rest = (m[2] || '').split('/').filter(Boolean)[0] || '';
+    return { owner: owner, repo: rest || (owner + '.github.io') };
+  }
+  const parts = s.split('/').filter(Boolean);
+  if(parts.length >= 2) return { owner: parts[0], repo: parts[1] };
+  if(parts.length === 1) return { owner: '', repo: parts[0] };
+  return { owner: '', repo: '' };
+}
+
 async function connectRepo(){
-  admin.cfg.repo = (document.getElementById('f-repo').value || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+  const rawRepo = (document.getElementById('f-repo').value || '').trim();
   admin.cfg.branch = (document.getElementById('f-branch').value || 'main').trim() || 'main';
   admin.cfg.token = (document.getElementById('f-token').value || '').trim();
   const rememberEl = document.getElementById('f-remember');
   if(rememberEl) admin.cfg.remember = !!rememberEl.checked;
+
+  const parsed = parseRepoInput(rawRepo);
+  if(!parsed.repo || !/^[\w.-]+$/.test(parsed.repo)){
+    admin.status = { type:'err', msg:'仓库填写有误：请写 xiaomu081/tools-site，或直接粘贴仓库地址。' };
+    render(); return;
+  }
+  if(!admin.cfg.token){
+    admin.status = { type:'err', msg:'请填入 GitHub Token。' };
+    render(); return;
+  }
+  admin.cfg.repo = parsed.owner ? (parsed.owner + '/' + parsed.repo) : parsed.repo;
   saveCfg();
-  if(!admin.cfg.repo || admin.cfg.repo.indexOf('/') < 0){ admin.status = { type:'err', msg:'仓库格式应为 owner/repo。' }; render(); return; }
-  if(!admin.cfg.token){ admin.status = { type:'err', msg:'请填入 GitHub Token。' }; render(); return; }
+
   setBusy(true, '正在校验仓库…');
   try{
+    if(!parsed.owner){
+      const me = await gh('/user');
+      if(me && me.login){ admin.cfg.repo = me.login + '/' + parsed.repo; saveCfg(); }
+    }
+    if(!/^[\w.-]+\/[\w.-]+$/.test(admin.cfg.repo)) throw new Error('仓库格式应为 owner/repo');
     const repo = await gh('/repos/' + admin.cfg.repo);
     const perms = repo.permissions || {};
     let extra = '';
@@ -650,7 +688,10 @@ async function connectRepo(){
     state.loggedIn = true;
     admin.status = { type:'ok', msg:'已登录 ' + repo.full_name + '（' + (repo.private ? '私有' : '公开') + '）' + extra + '。' };
   }catch(e){
-    admin.status = { type:'err', msg:'连接失败：' + e.message };
+    let m = e.message || String(e);
+    if(/Not Found/i.test(m)) m = '仓库不存在，或这个 Token 没有访问权限';
+    if(/Bad credentials/i.test(m)) m = 'Token 无效或已过期，请重新生成';
+    admin.status = { type:'err', msg:'连接失败：' + m };
   }
   admin.busy = false;
   render();
