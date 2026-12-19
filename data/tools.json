@@ -1,7 +1,21 @@
 {
   "site": "工具库",
-  "updated": "2026-12-19T13:28:07.268Z",
+  "updated": "2026-12-19T13:29:09.184Z",
   "tools": [
+    {
+      "id": "t1797686949184",
+      "name": "生日快乐样本",
+      "version": "v2.0.1",
+      "platform": "Windows",
+      "category": "娱乐",
+      "desc": "",
+      "url": "https://raw.githubusercontent.com/xiaomu081/tools-site/main/files/1797686945593-_.html",
+      "size": "32.0 KB",
+      "tags": [
+        "html"
+      ],
+      "date": "2026-12-19"
+    },
     {
       "id": "t1797513792585",
       "name": "小木PE",
