@@ -1,6 +1,6 @@
 {
   "site": "工具库",
-  "updated": "2026-12-19T13:27:07.033Z",
+  "updated": "2026-12-19T13:28:07.268Z",
   "tools": [
     {
       "id": "t1797513792585",
@@ -18,18 +18,18 @@
     },
     {
       "id": "sample-2",
-      "name": "示例：屏幕取色器",
+      "name": "屏幕取色器",
       "version": "v0.9.3",
       "platform": "Windows",
       "category": "开发",
       "desc": "鼠标移到任意位置即可取色，支持 HEX / RGB 一键复制。同样是一条示例数据，上传真实工具前请先删除。",
-      "url": "",
+      "url": "https://instant-eyedropper.com/download/instant-eyedropper-2.0.1.exe",
       "size": "3.2 MB",
       "tags": [
         "示例",
         "绿色版"
       ],
-      "date": "2026-12-17"
+      "date": "2026-12-19"
     }
   ]
 }
