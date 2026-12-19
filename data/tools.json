@@ -1,21 +1,7 @@
 {
   "site": "工具库",
-  "updated": "2026-12-19T13:23:40.282Z",
+  "updated": "2026-12-19T13:27:07.033Z",
   "tools": [
-    {
-      "id": "t1797686620281",
-      "name": "生日快乐样本",
-      "version": "v2.0.1",
-      "platform": "其他",
-      "category": "娱乐",
-      "desc": "生日快乐祝福",
-      "url": "https://raw.githubusercontent.com/xiaomu081/tools-site/main/files/1797686616740-_.html",
-      "size": "32.0 KB",
-      "tags": [
-        "html"
-      ],
-      "date": "2026-12-19"
-    },
     {
       "id": "t1797513792585",
       "name": "小木PE",
@@ -42,21 +28,6 @@
       "tags": [
         "示例",
         "绿色版"
-      ],
-      "date": "2026-12-17"
-    },
-    {
-      "id": "sample-3",
-      "name": "示例：Markdown 批量转换",
-      "version": "v2.0.1",
-      "platform": "跨平台",
-      "category": "文档",
-      "desc": "把一堆 Markdown 一键转成 PDF / HTML，支持自定义模板。示例卡片，管理页可编辑或删除。",
-      "url": "",
-      "size": "21.7 MB",
-      "tags": [
-        "示例",
-        "开源"
       ],
       "date": "2026-12-17"
     }
